@@ -1,0 +1,12 @@
+[Unit]
+Description=Performance power profile during Serpantinum game mode
+
+[Service]
+ExecStart=%h/.local/bin/desktop-game-runtime
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

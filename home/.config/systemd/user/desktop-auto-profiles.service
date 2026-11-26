@@ -1,0 +1,11 @@
+[Unit]
+Description=Application based Serpantinum desktop profiles
+
+[Service]
+ExecStart=%h/.local/bin/desktop-auto-profiles
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Read-only readiness check for the configured hibernation path."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+
+def problems(meta,cmdline,boot_id,resume,offset,swaps,mem_kib,lockdown='',nvidia_params=''):
+    errors=[]
+    if meta.get('configured_boot_id')==boot_id:errors.append('После настройки требуется обычная перезагрузка')
+    args=cmdline.split()
+    if 'resume=UUID='+meta['uuid'] not in args:errors.append('В загрузке нет нужного resume=UUID')
+    if 'resume_offset='+str(meta['offset']) not in args:errors.append('В загрузке нет нужного resume_offset')
+    if 'noresume' in args:errors.append('В загрузке установлен noresume')
+    if resume.strip()=='0:0':errors.append('Ядру не задано устройство восстановления')
+    if offset.strip()!=str(meta['offset']):errors.append('Смещение восстановления в ядре не совпадает')
+    record=next((line.split() for line in swaps.splitlines()[1:] if line.split() and line.split()[0]==meta['swap']),None)
+    if record is None:errors.append('Дисковый swap-файл не активен')
+    elif (int(record[2])-int(record[3])) < mem_kib+8192:errors.append('В дисковом swap недостаточно свободного места для консервативного запаса под образ памяти')
+    if '[integrity]' in lockdown or '[confidentiality]' in lockdown:errors.append('Kernel lockdown может запрещать гибернацию')
+    if nvidia_params and 'TemporaryFilePath: "/var/tmp"' not in nvidia_params:errors.append('NVIDIA ещё не использует /var/tmp для сохранения видеопамяти')
+    return errors
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--quiet',action='store_true');args=parser.parse_args()
+    def text(path,default=''):
+        try:return Path(path).read_text()
+        except OSError:return default
+    try:
+        meta=json.loads(Path('/etc/hibernate-local.json').read_text())
+        mem=next(int(line.split()[1]) for line in text('/proc/meminfo').splitlines() if line.startswith('MemTotal:'))
+        errors=problems(meta,text('/proc/cmdline'),text('/proc/sys/kernel/random/boot_id').strip(),text('/sys/power/resume','0:0'),text('/sys/power/resume_offset','0'),text('/proc/swaps'),mem,text('/sys/kernel/security/lockdown'),text('/proc/driver/nvidia/params'))
+        if 'disk' not in text('/sys/power/state').split():errors.append('Ядро не поддерживает гибернацию')
+    except (OSError,ValueError,KeyError,StopIteration):errors=['Настройка гибернации ещё не завершена: sudo python3 ~/soft/hibernate-setup/setup.py']
+    if not args.quiet:
+        if errors:
+            for error in errors:print('НЕ ГОТОВО: '+error)
+        else:print('Предварительные проверки пройдены. Реальное восстановление проверяется отдельным тестом гибернации.')
+    return int(bool(errors))
+
+if __name__=='__main__':sys.exit(main())

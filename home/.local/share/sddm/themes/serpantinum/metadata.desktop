@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Serpantinum
+Description=Serpantinum wallpaper and accent login screen
+Author=Daniel
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=serpantinum
+Theme-API=2.0
+QtVersion=6

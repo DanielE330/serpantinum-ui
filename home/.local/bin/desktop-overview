@@ -1,0 +1,2 @@
+#!/bin/sh
+exec qs -p "$HOME/.local/share/serpantinum/src/quickshell/Shell.qml" ipc call desktopOverview toggle

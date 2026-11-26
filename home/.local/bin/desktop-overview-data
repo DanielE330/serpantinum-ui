@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+import json
+import subprocess
+
+
+def get(name):
+    return json.loads(subprocess.check_output(['hyprctl',name,'-j'],text=True,timeout=3))
+
+
+def collect(monitors,workspaces,clients):
+    by_monitor={m['id']:m for m in monitors}
+    result={w['id']:dict(w) for w in workspaces if not w.get('name','').startswith('special:')}
+    primary=next((m for m in monitors if m.get('focused')),monitors[0] if monitors else {})
+    for i in (1,2,3):result.setdefault(i,{'id':i,'name':str(i),'monitorID':primary.get('id',0)})
+    for client in clients:
+        w=client.get('workspace',{})
+        if w.get('id') is not None and not w.get('name','').startswith('special:'):result.setdefault(w['id'],{'id':w['id'],'name':w.get('name',str(w['id'])),'monitorID':client.get('monitor',0)})
+    for w in result.values():
+        w['selector']=str(w['id']) if w['id']>0 else 'name:'+w['name']
+        monitor=by_monitor.get(w.get('monitorID'),primary)
+        width,height=monitor.get('width',1920),monitor.get('height',1080)
+        if monitor.get('transform',0)%2:width,height=height,width
+        scale=monitor.get('scale',1) or 1
+        w['screenWidth']=width/scale;w['screenHeight']=height/scale
+        w['active']=monitor.get('activeWorkspace',{}).get('id')==w['id']
+        w['monitorLabel']=monitor.get('name','')
+        w['clients']=[]
+        for c in clients:
+            if c.get('workspace',{}).get('id')!=w['id'] or not c.get('mapped',True) or c.get('hidden'):continue
+            w['clients'].append({'address':c['address'],'title':c.get('title',''),'class':c.get('class',''),
+                                  'x':c.get('at',[0,0])[0]-monitor.get('x',0),'y':c.get('at',[0,0])[1]-monitor.get('y',0),
+                                  'width':c.get('size',[300,200])[0],'height':c.get('size',[300,200])[1]})
+    return {'workspaces':sorted(result.values(),key=lambda w:(w['id']<0,w['id']))}
+
+if __name__=='__main__':
+    try: print(json.dumps(collect(get('monitors'),get('workspaces'),get('clients')),ensure_ascii=False,separators=(',',':')))
+    except (OSError,ValueError,subprocess.SubprocessError): print('{"workspaces":[],"error":"Нет связи с Hyprland"}')

@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Expose desktop profiles through Discord's local Rich Presence IPC."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import select
+import signal
+import socket
+import struct
+import sys
+import time
+import uuid
+
+CONFIG = Path.home()/'.config/desktop-profile-discord.json'
+CURRENT = Path.home()/'.local/state/desktop-profiles/current.json'
+NAMES = {'work': 'Работа', 'games': 'Игры', 'evening': 'Вечер'}
+STOP = False
+
+
+def activity():
+    try: profile = json.loads(CURRENT.read_text()).get('profile')
+    except (OSError, ValueError): return None
+    name = NAMES.get(profile)
+    if not name: return None
+    return {'type': 0, 'details': 'Профиль: '+name, 'state': name}
+
+
+class RPC:
+    def __init__(self, connection):
+        self.sock = connection
+        self.sock.settimeout(4)
+
+    def send(self, opcode, value):
+        payload=json.dumps(value,ensure_ascii=False,separators=(',',':')).encode()
+        self.sock.sendall(struct.pack('<II',opcode,len(payload))+payload)
+
+    def exact(self, size):
+        chunks=[]
+        while size:
+            data=self.sock.recv(size)
+            if not data: raise ConnectionError('Discord IPC disconnected')
+            chunks.append(data); size-=len(data)
+        return b''.join(chunks)
+
+    def receive(self):
+        opcode,size=struct.unpack('<II',self.exact(8))
+        if size > 1024*1024: raise ValueError('Oversized IPC message')
+        raw=self.exact(size)
+        if opcode == 2: raise ConnectionError('Discord closed IPC')
+        if opcode == 3:
+            self.sock.sendall(struct.pack('<II',4,len(raw))+raw)
+            return None
+        if opcode != 1: return None
+        data=json.loads(raw)
+        if data.get('evt')=='ERROR':
+            error=data.get('data') or {}
+            raise RuntimeError(f'Discord RPC error {error.get("code")}: {error.get("message")}')
+        return data
+
+    def ready(self, client_id):
+        self.send(0,{'v':1,'client_id':client_id})
+        until=time.monotonic()+10
+        while time.monotonic()<until:
+            data=self.receive()
+            if data and data.get('evt')=='READY': return
+        raise TimeoutError('Discord handshake timed out')
+
+    def update(self, value):
+        nonce=uuid.uuid4().hex
+        self.send(1,{'cmd':'SET_ACTIVITY','args':{'pid':os.getpid(),'activity':value},'nonce':nonce})
+        until=time.monotonic()+10
+        while time.monotonic()<until:
+            data=self.receive()
+            if data and data.get('nonce')==nonce: return
+        raise TimeoutError('Discord activity acknowledgement timed out')
+
+    def close(self): self.sock.close()
+
+
+def connect(client_id):
+    directories=list(dict.fromkeys([os.environ.get(k,'') for k in ('XDG_RUNTIME_DIR','TMPDIR','TMP','TEMP')]+['/tmp']))
+    for directory in filter(None,directories):
+        for index in range(10):
+            path=Path(directory)/f'discord-ipc-{index}'
+            if not path.exists(): continue
+            sock=socket.socket(socket.AF_UNIX)
+            sock.settimeout(4)
+            try:
+                sock.connect(str(path))
+                rpc=RPC(sock)
+                rpc.ready(client_id)
+                return rpc
+            except (OSError,ValueError,RuntimeError): sock.close()
+    raise ConnectionError('Discord IPC недоступен; ожидаю запуска Discord')
+
+
+def stop(*_):
+    global STOP
+    STOP=True
+
+
+def watch(client_id):
+    rpc=None
+    previous=object()
+    last_send=0
+    last_log=None
+    try:
+        while not STOP:
+            try:
+                if rpc is None:
+                    rpc=connect(client_id)
+                    previous=object(); last_send=0
+                    print('Discord RPC connected',flush=True)
+                value=activity()
+                now=time.monotonic()
+                if value!=previous and now-last_send>=5:
+                    rpc.update(value)
+                    previous=value; last_send=time.monotonic()
+                    print('Discord activity: '+(value['state'] if value else 'cleared'),flush=True)
+                if select.select([rpc.sock],[],[],1)[0]: rpc.receive()
+                last_log=None
+            except (OSError,ValueError,RuntimeError) as error:
+                if rpc: rpc.close(); rpc=None
+                message=str(error)
+                if message!=last_log:
+                    print(message,flush=True); last_log=message
+                for _ in range(5):
+                    if STOP: break
+                    time.sleep(1)
+    finally:
+        if rpc:
+            try: rpc.update(None)
+            except (OSError,ValueError,RuntimeError): pass
+            rpc.close()
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--client-id',help='Public Application ID from the Discord Developer Portal')
+    parser.add_argument('--status',action='store_true')
+    args=parser.parse_args()
+    if args.client_id:
+        if not re.fullmatch(r'[0-9]{17,22}',args.client_id):
+            parser.error('Application ID должен состоять из 17–22 цифр')
+        CONFIG.parent.mkdir(parents=True,exist_ok=True)
+        CONFIG.write_text(json.dumps({'client_id':args.client_id},indent=2)+'\n')
+        print('Application ID сохранён. Запустите: systemctl --user enable --now desktop-profile-discord.service')
+        return
+    if args.status:
+        print('Application ID: '+('настроен' if CONFIG.exists() else 'не задан'))
+        print('Activity:',json.dumps(activity(),ensure_ascii=False))
+        return
+    if not CONFIG.exists(): parser.error('Сначала задайте Application ID: --client-id ЧИСЛО')
+    client_id=str(json.loads(CONFIG.read_text()).get('client_id',''))
+    if not re.fullmatch(r'[0-9]{17,22}',client_id): parser.error('Invalid configured client ID')
+    signal.signal(signal.SIGTERM,stop); signal.signal(signal.SIGINT,stop)
+    watch(client_id)
+
+if __name__=='__main__': main()

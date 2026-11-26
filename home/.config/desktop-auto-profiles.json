@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "profile": "games",
+      "classes": [
+        "steam_app_[0-9]+",
+        "gamescope"
+      ]
+    }
+  ]
+}

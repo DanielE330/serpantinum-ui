@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Switch all keyboard interfaces to one group derived from the main keyboard."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+
+def target_layout(keyboards):
+    keyboard=next((k for k in keyboards if k.get('main')), keyboards[0] if keyboards else None)
+    if keyboard is None: raise ValueError('No keyboard available')
+    name=keyboard.get('active_keymap','').lower()
+    if 'russian' in name: return '0'
+    if 'english' in name: return '1'
+    raise ValueError('Unexpected active layout: '+name)
+
+
+def main():
+    runtime=Path(os.environ['XDG_RUNTIME_DIR'])/'serpantinum'
+    runtime.mkdir(parents=True,exist_ok=True)
+    source=sys.argv[1] if len(sys.argv)>1 else 'fn'
+    with (runtime/'layout-switch.lock').open('a+') as lock:
+        try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError: return
+        now=time.monotonic()
+        lock.seek(0)
+        try: previous=json.loads(lock.read())
+        except ValueError: previous={}
+        # Ignore duplicate Fn press reports, without waiting or queuing a switch.
+        if previous.get('source')==source and 0<=now-previous.get('time',-1)<.18: return
+        result=subprocess.run(['hyprctl','devices','-j'],capture_output=True,text=True,timeout=2,check=True)
+        target=target_layout(json.loads(result.stdout).get('keyboards',[]))
+        subprocess.run(['hyprctl','switchxkblayout','all',target],capture_output=True,text=True,timeout=2,check=True)
+        lock.seek(0);lock.truncate()
+        json.dump({'source':source,'time':now,'target':target},lock)
+
+if __name__=='__main__':
+    try:main()
+    except (OSError,ValueError,KeyError,subprocess.SubprocessError) as error:
+        print(error,file=sys.stderr);sys.exit(1)

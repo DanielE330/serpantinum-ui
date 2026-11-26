@@ -1,0 +1,213 @@
+{
+  "version": 3,
+  "ref": {
+    "w": 2048,
+    "h": 1280
+  },
+  "panel": {
+    "x": -1,
+    "y": -1,
+    "w": 1280,
+    "h": 566,
+    "opacity": 1
+  },
+  "screen": [
+    {
+      "objectName": "",
+      "ih": 200,
+      "iid": "i_1792740619261_48607",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "clock",
+      "ivariant": "lockscreen",
+      "iw": 420,
+      "ix": 814,
+      "iy": 360.79999999999995
+    }
+  ],
+  "items": [
+    {
+      "objectName": "",
+      "ih": 190,
+      "iid": "i_1792740620760_6741",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "widget:weather",
+      "ivariant": "full",
+      "iw": 380,
+      "ix": 20,
+      "iy": 20
+    },
+    {
+      "objectName": "",
+      "ih": 160,
+      "iid": "i_1792740620760_55542",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "widget:cpu",
+      "ivariant": "default",
+      "iw": 186,
+      "ix": 20,
+      "iy": 218
+    },
+    {
+      "objectName": "",
+      "ih": 160,
+      "iid": "i_1792740620760_62414",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "widget:ram",
+      "ivariant": "default",
+      "iw": 186,
+      "ix": 214,
+      "iy": 218
+    },
+    {
+      "objectName": "",
+      "ih": 160,
+      "iid": "i_1792740620760_20179",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "widget:temp",
+      "ivariant": "default",
+      "iw": 186,
+      "ix": 20,
+      "iy": 386
+    },
+    {
+      "objectName": "",
+      "ih": 160,
+      "iid": "i_1792740620760_9337",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "widget:disk",
+      "ivariant": "default",
+      "iw": 186,
+      "ix": 214,
+      "iy": 386
+    },
+    {
+      "objectName": "",
+      "ih": 200,
+      "iid": "i_1792740620760_65638",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "avatar",
+      "ivariant": "round",
+      "iw": 200,
+      "ix": 540,
+      "iy": 89
+    },
+    {
+      "objectName": "",
+      "ih": 44,
+      "iid": "i_1792740620760_46095",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "user",
+      "ivariant": "filled",
+      "iw": 185,
+      "ix": 450,
+      "iy": 305
+    },
+    {
+      "objectName": "",
+      "ih": 44,
+      "iid": "i_1792740620760_66717",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "lockstatus",
+      "ivariant": "filled",
+      "iw": 185,
+      "ix": 645,
+      "iy": 305
+    },
+    {
+      "objectName": "",
+      "ih": 44,
+      "iid": "i_1792740620760_29119",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "password",
+      "ivariant": "filled",
+      "iw": 380,
+      "ix": 450,
+      "iy": 357
+    },
+    {
+      "objectName": "",
+      "ih": 34,
+      "iid": "i_1792740620760_66806",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "keyboard",
+      "ivariant": "button",
+      "iw": 71.375,
+      "ix": 564.3125,
+      "iy": 416
+    },
+    {
+      "objectName": "",
+      "ih": 34,
+      "iid": "i_1792740620760_56437",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "battery",
+      "ivariant": "button",
+      "iw": 78.5625,
+      "ix": 645.71875,
+      "iy": 416
+    },
+    {
+      "objectName": "",
+      "ih": 72,
+      "iid": "i_1792740620760_17851",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "fingerprint",
+      "ivariant": "classic",
+      "iw": 200,
+      "ix": 540,
+      "iy": 414
+    },
+    {
+      "objectName": "",
+      "ih": 422,
+      "iid": "i_1792740620760_7734",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "notifications",
+      "ivariant": "card",
+      "iw": 400,
+      "ix": 860,
+      "iy": 20
+    },
+    {
+      "objectName": "",
+      "ih": 96,
+      "iid": "i_1792740620760_68911",
+      "iimage": "",
+      "iopacity": 1,
+      "irotation": 0,
+      "itype": "widget:music",
+      "ivariant": "full",
+      "iw": 400,
+      "ix": 860,
+      "iy": 450
+    }
+  ]
+}

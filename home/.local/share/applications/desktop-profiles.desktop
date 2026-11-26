@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Профили окружения
+Name[en]=Desktop Profiles
+Comment=Работа, Игры, Вечер и резервные копии оформления
+Exec=@SERPANTINUM_HOME@/.local/bin/desktop-profile menu
+Icon=preferences-desktop-theme
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+Keywords=профиль;оформление;резервные копии;работа;игры;вечер;backup;

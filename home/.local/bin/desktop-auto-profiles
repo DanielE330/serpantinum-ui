@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Apply appearance profiles for application windows, respecting manual overrides."""
+import fcntl
+import importlib.machinery
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import time
+import uuid
+
+loader=importlib.machinery.SourceFileLoader('desktop_profiles_manager',str(Path.home()/'.local/bin/desktop-profile'))
+spec=importlib.util.spec_from_loader(loader.name,loader)
+m=importlib.util.module_from_spec(spec);loader.exec_module(m)
+CONFIG=Path.home()/'.config/desktop-auto-profiles.json'
+STOP=False
+CONTROLLED={'general':['gameMode'],'bar':['autohide','opacity','height'],'dock':['enabled','elementSize']}
+
+
+def read(path,default=None):
+    try:return json.loads(path.read_text())
+    except (OSError,ValueError):return default
+
+
+def match(clients,rules):
+    for rule in rules:
+        if rule.get('profile') not in m.PROFILES:continue
+        for client in clients:
+            if not client.get('mapped',True) or client.get('hidden'):continue
+            names=(client.get('class',''),client.get('initialClass',''))
+            if any(re.fullmatch(pattern,name,re.I) for name in names for pattern in rule.get('classes',[])):
+                return rule['profile']
+    return None
+
+
+class Automation:
+    def __init__(self):
+        self.state_file=m.STATE/'application-profile.json'
+    def owns(self,state):
+        current=read(m.CURRENT,{})
+        return current.get('auto_token')==state.get('token') and current.get('source')=='application'
+    def save(self,state):m.atomic(self.state_file,json.dumps(state,ensure_ascii=False,indent=2))
+    def capture(self,target):
+        data=read(m.SETTINGS,{})
+        return {'token':uuid.uuid4().hex,'target':target,'detached':False,
+                'module':m.MODULE.read_text() if m.MODULE.exists() else None,
+                'previous':read(m.CURRENT),
+                'values':{section:{key:{'exists':key in data.get(section,{}),'value':data.get(section,{}).get(key)}
+                                   for key in keys} for section,keys in CONTROLLED.items()}}
+    def restore(self,state):
+        # Restore only fields controlled by profiles; retain other edits and keybinds.
+        data=read(m.SETTINGS,{})
+        saved=m.snapshot('before-auto-return')
+        for section,keys in state['values'].items():
+            target=data.setdefault(section,{})
+            for key,item in keys.items():
+                if item['exists']:target[key]=item['value']
+                else:target.pop(key,None)
+        if state['module'] is None:m.MODULE.unlink(missing_ok=True)
+        else:m.atomic(m.MODULE,state['module'])
+        m.atomic(m.SETTINGS,json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+        if state['previous'] is None:m.CURRENT.unlink(missing_ok=True)
+        else:m.atomic(m.CURRENT,json.dumps(state['previous'],ensure_ascii=False))
+        self.state_file.unlink(missing_ok=True)
+        m.reload_session()
+        print('Previous appearance restored; backup '+saved,flush=True)
+    def tick(self,clients,rules):
+        target=match(clients,rules)
+        m.STATE.mkdir(parents=True,exist_ok=True)
+        with (m.STATE/'lock').open('a+') as lock:
+            try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:return
+            state=read(self.state_file)
+            if state:
+                if state.get('detached'):
+                    if not target: self.state_file.unlink(missing_ok=True)
+                    return
+                if not self.owns(state):
+                    if target:
+                        state['detached']=True;self.save(state)
+                    else:self.state_file.unlink(missing_ok=True)
+                    return
+                if not target or target!=state['target']:
+                    self.restore(state)
+                return
+            if target:
+                state=self.capture(target)
+                self.save(state)
+                m.apply(target,auto_token=state['token'])
+                print('Application profile: '+target,flush=True)
+
+
+def stop(*_):
+    global STOP
+    STOP=True
+
+
+def main():
+    signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
+    automation=Automation()
+    m.STATE.mkdir(parents=True,exist_ok=True)
+    with (m.STATE/'auto-daemon.lock').open('a+') as daemon_lock:
+        fcntl.flock(daemon_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        last_error=None
+        try:
+            while not STOP:
+                try:
+                    result=subprocess.run(['hyprctl','clients','-j'],capture_output=True,text=True,timeout=3,check=True)
+                    rules=read(CONFIG,{}).get('rules',[])
+                    automation.tick(json.loads(result.stdout),rules)
+                    last_error=None
+                except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as error:
+                    if str(error)!=last_error:print(str(error),flush=True);last_error=str(error)
+                for _ in range(3):
+                    if STOP:break
+                    time.sleep(1)
+        finally:
+            state=read(automation.state_file)
+            if state and automation.owns(state):automation.tick([],[])
+
+if __name__=='__main__':main()

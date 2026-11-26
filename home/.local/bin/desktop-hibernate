@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+if ! "$HOME/.local/bin/check-hibernation"; then
+    notify-send 'Гибернация пока недоступна' 'Выполните check-hibernation в терминале для диагностики.' || true
+    exit 1
+fi
+# Require an available Serpantinum lock before asking logind to hibernate.
+if ! "$HOME/.local/bin/serpantinum" lock --static; then
+    notify-send 'Гибернация отменена' 'Не удалось вызвать экран блокировки Serpantinum.' || true
+    exit 1
+fi
+lockfile="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/serpantinum/lock/locked"
+for attempt in $(seq 1 50); do
+    if [[ -f "$lockfile" ]]; then
+        exec systemctl hibernate
+    fi
+    sleep 0.1
+done
+notify-send 'Гибернация отменена' 'Экран блокировки не подтвердил блокировку.' || true
+exit 1

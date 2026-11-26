@@ -1,0 +1,243 @@
+{
+  "general": {
+    "language": "ru",
+    "avatarPath": "",
+    "muteSfx": false,
+    "weatherInterval": 15,
+    "weatherUnit": "metric",
+    "location": {
+      "latitude": 47.2357,
+      "longitude": 39.7015,
+      "city": "Ростов-на-Дону",
+      "region": "Ростовская область",
+      "country_name": "Россия",
+      "country_code": "RU",
+      "timezone": "Europe/Moscow",
+      "utc_offset": "+0300",
+      "source": "manual",
+      "updated_at": 1794351006
+    },
+    "sfxVolume": 100,
+    "quickactions": true,
+    "settingsSeparateWindow": true,
+    "desktopMusicCardEnabled": false,
+    "screenshotCornerLightning": true
+  },
+  "syspanel": {
+    "clipExpandProgress": 0,
+    "clipExpanded": false,
+    "clipState": 1
+  },
+  "bar": {
+    "position": "top",
+    "width": 100,
+    "height": 38,
+    "opacity": 100,
+    "style": "modular",
+    "time": {
+      "format": "HH:mm:ss"
+    },
+    "autohide": false,
+    "autohideTimeout": 1000,
+    "modules": {
+      "left": [
+        "left",
+        "workspaces",
+        "sysmon",
+        "media"
+      ],
+      "center": [
+        [
+          "vis",
+          "timedate",
+          "info",
+          "weather"
+        ]
+      ],
+      "right": [
+        "tray",
+        [
+          "kb",
+          "wifi",
+          "bt",
+          "vol",
+          "mic",
+          "bat"
+        ]
+      ]
+    },
+    "distinctPills": false,
+    "centerByEdges": true,
+    "groupColors": {
+      "g_kb": "#cba6f7",
+      "g_timedate": "#f5c2e7"
+    },
+    "menuStyle": "button",
+    "menuShowLauncher": false,
+    "workspacesStyle": "numbers",
+    "visBarCount": 48,
+    "visAlignment": "center",
+    "visContinuous": false,
+    "sysmonStyle": "circle",
+    "sysmonStats": [
+      "cpu",
+      "ram",
+      "temp",
+      "disk"
+    ]
+  },
+  "theme": {
+    "fontFamily": "Adwaita Mono",
+    "borderRadius": 10,
+    "activePreset": "Matugen",
+    "matugen": true
+  },
+  "idle": {
+    "enabled": true,
+    "actions": {
+      "dim": {
+        "id": "dim",
+        "timeout": 240,
+        "enabled": true,
+        "respectInhibitors": true,
+        "mprisInhibit": true,
+        "command": "",
+        "resumeCommand": "",
+        "isCustom": false
+      },
+      "dpms": {
+        "id": "dpms",
+        "timeout": 450,
+        "enabled": true,
+        "respectInhibitors": true,
+        "mprisInhibit": true,
+        "command": "",
+        "resumeCommand": "",
+        "isCustom": false
+      },
+      "lock": {
+        "id": "lock",
+        "timeout": 360,
+        "enabled": true,
+        "respectInhibitors": true,
+        "mprisInhibit": true,
+        "command": "",
+        "resumeCommand": "",
+        "isCustom": false
+      },
+      "suspend": {
+        "id": "suspend",
+        "timeout": 600,
+        "enabled": true,
+        "respectInhibitors": true,
+        "mprisInhibit": true,
+        "command": "",
+        "resumeCommand": "",
+        "isCustom": false
+      }
+    },
+    "manualInhibit": false,
+    "caffeineStartTime": 0,
+    "caffeineEndTime": 0
+  },
+  "notifications": {
+    "dnd": true,
+    "position": "top right",
+    "sound": true,
+    "soundFile": "@SERPANTINUM_HOME@/.local/share/serpantinum/src/assets/sounds/notifications/Botanica.wav"
+  },
+  "display": {
+    "monitors": {
+      "eDP-1": {
+        "enabled": false,
+        "scale": 1.25
+      }
+    }
+  },
+  "dock": {
+    "enabled": true,
+    "position": "bottom",
+    "onTop": true,
+    "elementSize": 48,
+    "floating": false,
+    "background": true,
+    "exclusive": false,
+    "autohide": false,
+    "smartAutohide": true,
+    "autohideTimeout": 1000,
+    "editing": false,
+    "apps": [
+      {
+        "name": "AyuGram Desktop",
+        "comment": "Desktop version of AyuGram - ToS breaking Telegram client",
+        "desktop_id": "com.ayugram.desktop",
+        "icon": "com.ayugram.desktop"
+      },
+      {
+        "name": "Firefox",
+        "comment": "Быстрый и приватный браузер",
+        "desktop_id": "firefox",
+        "icon": "firefox"
+      },
+      {
+        "name": "Happ",
+        "comment": "",
+        "desktop_id": "Happ",
+        "icon": "happ"
+      },
+      {
+        "name": "Code - OSS",
+        "comment": "Code Editing. Redefined.",
+        "desktop_id": "code-oss",
+        "icon": "com.visualstudio.code.oss"
+      },
+      {
+        "name": "Steam",
+        "comment": "Приложение для игр и управления играми в Steam",
+        "desktop_id": "steam",
+        "icon": "steam"
+      },
+      {
+        "name": "Яндекс Музыка",
+        "comment": "Яндекс Музыка — собираем музыку для вас",
+        "desktop_id": "yandex-music",
+        "icon": "yandex-music"
+      },
+      {
+        "name": "Google Chrome",
+        "comment": "Доступ в Интернет",
+        "desktop_id": "google-chrome",
+        "icon": "google-chrome"
+      }
+    ],
+    "overrideBoundsCorrection": false,
+    "enableScrolling": false,
+    "visibleElements": 7,
+    "scrollingElements": 7,
+    "maxVisibleElements": 7,
+    "maxElements": 7,
+    "hoverScale": 142,
+    "cascadeScale": true,
+    "focusRunning": true,
+    "showRunningIndicators": true,
+    "showRunningApps": false,
+    "runningScope": "auto"
+  },
+  "lockscreen": {
+    "fingerprintEnabled": true,
+    "attemptLimitEnabled": false,
+    "passwordMaxAttempts": 5,
+    "fingerprintMaxAttempts": 5,
+    "backgroundMode": "follow",
+    "customBackground": ""
+  },
+  "launcher": {
+    "position": "bottom",
+    "width": 600,
+    "itemCount": 10,
+    "terminalCommand": "kitty -e",
+    "smartRanking": true,
+    "searchProvider": "google"
+  }
+}
+

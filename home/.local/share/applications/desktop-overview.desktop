@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Обзор рабочих столов
+Comment=Миниатюры окон и переключение рабочих столов
+Exec=@SERPANTINUM_HOME@/.local/bin/desktop-overview
+Icon=preferences-desktop-display
+Terminal=false
+Type=Application
+Categories=Utility;

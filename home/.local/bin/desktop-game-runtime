@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Hold Performance while the games appearance profile is active."""
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import time
+
+STOP=False
+SETTINGS=Path.home()/'.config/serpantinum/settings.json'
+
+def gaming():
+    try:return json.loads(SETTINGS.read_text()).get('general',{}).get('gameMode') is True
+    except (OSError,ValueError):return False
+
+def release(process):
+    if process is None:return
+    try:os.killpg(process.pid,signal.SIGTERM)
+    except ProcessLookupError:return
+    try:process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try:os.killpg(process.pid,signal.SIGKILL)
+        except ProcessLookupError:pass
+        process.wait()
+
+def stop(*_):
+    global STOP
+    STOP=True
+
+def main():
+    signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
+    held=None;attempt=0;last=None
+    try:
+        while not STOP:
+            active=gaming()
+            if active!=last:
+                print('Game mode '+('active' if active else 'inactive'),flush=True);last=active
+            if held and held.poll() is not None:release(held);held=None
+            if active and held is None and time.monotonic()>=attempt:
+                attempt=time.monotonic()+30
+                try:
+                    result=subprocess.run(['powerprofilesctl','list'],capture_output=True,text=True,timeout=5,check=True)
+                    if 'performance:' in result.stdout:
+                        held=subprocess.Popen(['powerprofilesctl','launch','--profile','performance','--reason','Serpantinum games profile','--appid','desktop-game-runtime','/usr/bin/sleep','infinity'],start_new_session=True)
+                    else:print('Performance profile unavailable; retaining system power policy',flush=True)
+                except (OSError,subprocess.SubprocessError) as error:print(str(error),flush=True)
+            if not active and held:
+                release(held);held=None;attempt=0
+                print('Performance hold released; system power policy restored',flush=True)
+            time.sleep(1)
+    finally:release(held)
+
+if __name__=='__main__':main()
