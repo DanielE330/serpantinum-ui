@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland (Serpantinum)
+Comment=Hyprland session with the Serpantinum shell
+Exec=uwsm start -e -D Hyprland -- /usr/local/bin/start-serpantinum-hyprland
+TryExec=/usr/local/bin/start-serpantinum-hyprland
+Type=Application

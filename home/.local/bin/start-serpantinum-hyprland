@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+export XDG_CONFIG_HOME="$HOME/.config/serpantinum-session"
+export KITTY_CONFIG_DIRECTORY="$XDG_CONFIG_HOME/kitty"
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME=qt6ct
+export HYPRCURSOR_THEME=Bibata-Modern-Ice XCURSOR_THEME=Bibata-Modern-Ice
+export HYPRCURSOR_SIZE=24 XCURSOR_SIZE=24
+export BROWSER=firefox TERM=xterm-kitty
+exec /usr/bin/start-hyprland -- --config "$XDG_CONFIG_HOME/hypr/hyprland.lua"

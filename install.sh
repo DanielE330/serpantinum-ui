@@ -4,6 +4,7 @@ set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 packages=true
 services=true
+login_entry=true
 sddm=false
 configure_fn=true
 destination=$HOME
@@ -11,6 +12,7 @@ destination=$HOME
 while (($#)); do
     case "$1" in
         --no-packages) packages=false ;;
+        --no-login-entry) login_entry=false ;;
         --no-services) services=false ;;
         --with-sddm) sddm=true ;;
         --skip-fn) configure_fn=false ;;
@@ -20,7 +22,7 @@ while (($#)); do
             shift
             ;;
         -h|--help)
-            echo 'Использование: ./install.sh [--no-packages] [--no-services] [--with-sddm] [--skip-fn] [--target /путь]'
+            echo 'Использование: ./install.sh [--no-packages] [--no-services] [--no-login-entry] [--with-sddm] [--skip-fn] [--target /путь]'
             exit 0
             ;;
         *) echo "Неизвестный параметр: $1" >&2; exit 2 ;;
@@ -33,6 +35,7 @@ done
 if [[ $destination != "$HOME" ]]; then
     packages=false
     services=false
+    login_entry=false
     configure_fn=false
     if $sddm; then
         echo 'Системные параметры доступны при установке в домашний каталог.' >&2
@@ -60,7 +63,13 @@ if $packages; then
     if $sddm; then
         dependencies+=(sddm)
     fi
-    sudo pacman -S --needed "${dependencies[@]}"
+    missing=()
+    for package in "${dependencies[@]}"; do
+        pacman -Q "$package" >/dev/null 2>&1 || missing+=("$package")
+    done
+    if (("${#missing[@]}")); then
+        sudo pacman -S --needed "${missing[@]}"
+    fi
 fi
 
 mkdir -p -- "$destination"
@@ -86,12 +95,20 @@ for path in stage.rglob("*"):
     path.write_bytes(data.replace(marker, replacement.encode()))
 PY
 
+fn_path=.config/serpantinum-session/hypr/config/serpantinum-fn-key
+previous_fn="$destination/.config/hypr/config/serpantinum-fn-key"
+if [[ ! -e "$destination/$fn_path" && -f "$previous_fn" ]]; then
+    previous_code=$(<"$previous_fn")
+    if [[ $previous_code =~ ^[0-9]+$ ]]; then
+        printf '%s\n' "$previous_code" > "$stage/$fn_path"
+    fi
+fi
 if $configure_fn && [[ -t 0 ]]; then
     if /usr/bin/python3 -I -c 'import evdev' 2>/dev/null; then
         echo 'Назначение Fn для смены раскладки. Доступ к событиям клавиатуры запрашивается через sudo.'
         if sudo -v && fn_code=$(sudo -n /usr/bin/python3 -I "$repo/scripts/capture-fn.py") &&
             [[ $fn_code =~ ^[0-9]+$ ]]; then
-            printf '%s\n' "$fn_code" > "$stage/.config/hypr/config/serpantinum-fn-key"
+            printf '%s\n' "$fn_code" > "$stage/$fn_path"
             echo "Клавиша назначена (код Hyprland $fn_code)."
         else
             echo 'Назначение Fn пропущено.'
@@ -101,33 +118,30 @@ if $configure_fn && [[ -t 0 ]]; then
     fi
 fi
 
+printf '%s\n' "$services" > "$stage/.config/serpantinum-session/profile-services"
 backup_base="$destination/.local/state/serpantinum-ui/backups"
 install -d -m 700 -- "$backup_base"
 backup=$(mktemp -d "$backup_base/install-XXXXXXXX")
 echo "Резервная копия заменённых файлов: $backup"
 rsync -rlpt --checksum --omit-dir-times --backup --backup-dir="$backup/home" -- "$stage/" "$destination/"
 
-if $sddm; then
+if $sddm || $login_entry; then
     system_backup=$(sudo mktemp -d /var/backups/serpantinum-ui-XXXXXXXX)
     echo "Резервная копия системных файлов: $system_backup"
-    install -d "$stage/system/etc/sddm.conf.d" "$stage/system/usr/share/sddm/themes"
-    printf '[Theme]\nCurrent=serpantinum\n' > "$stage/system/etc/sddm.conf.d/90-serpantinum.conf"
-    cp -a "$stage/.local/share/sddm/themes/serpantinum" "$stage/system/usr/share/sddm/themes/"
-    sudo rsync -rlt --backup --backup-dir="$system_backup" -- "$stage/system/" /
-fi
-
-if $services; then
-    units=(desktop-auto-profiles.service desktop-game-runtime.service desktop-profile-discord.service)
-    if systemctl --user daemon-reload 2>/dev/null; then
-        systemctl --user enable "${units[@]}"
-        # Restart active workers so they pick up the installed scripts.
-        systemctl --user try-restart "${units[@]}"
-    else
-        mkdir -p "$HOME/.config/systemd/user/default.target.wants"
-        for unit in "${units[@]}"; do
-            ln -sfn "../$unit" "$HOME/.config/systemd/user/default.target.wants/$unit"
-        done
+    mkdir -p "$stage/system"
+    if $login_entry; then
+        cp -a "$repo/system/." "$stage/system/"
     fi
+    if $sddm; then
+        install -d "$stage/system/etc/sddm.conf.d" "$stage/system/usr/share/sddm/themes"
+        printf '[Theme]\nCurrent=serpantinum\n' > "$stage/system/etc/sddm.conf.d/90-serpantinum.conf"
+        cp -a "$stage/.local/share/sddm/themes/serpantinum" "$stage/system/usr/share/sddm/themes/"
+    fi
+    sudo rsync -rltp --checksum --omit-dir-times --backup --backup-dir="$system_backup" -- "$stage/system/" /
 fi
 
-echo 'Готово. При следующем входе выберите сеанс Hyprland (uwsm-managed).'
+if $login_entry; then
+    echo 'Готово. После выхода из текущего сеанса выберите Hyprland (Serpantinum) на экране входа.'
+else
+    echo 'Готово. Из TTY запустите: uwsm start -e -D Hyprland -- "$HOME/.local/bin/start-serpantinum-hyprland"'
+fi

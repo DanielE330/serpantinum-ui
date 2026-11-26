@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+
+wl-paste --type text --watch cliphist store &
+wl-paste --type image --watch cliphist store &
+serpantinumd start &
+hypridle -c "$XDG_CONFIG_HOME/hypr/hypridle-serpantinum.conf" &
+easyeffects --hide-window --service-mode &
+
+if [[ $(cat "$XDG_CONFIG_HOME/profile-services") == true ]]; then
+    desktop-auto-profiles &
+    desktop-game-runtime &
+    if [[ -f "$HOME/.config/desktop-profile-discord.json" ]]; then
+        desktop-profile-discord &
+    fi
+fi
+
+wait

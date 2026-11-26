@@ -8,11 +8,10 @@ require("config.variables")
 require("config.environment")
 require("config.inputs")
 require("config.binds")
-require("config.shell")
+require("config.shells.serpantinum")
 require("config.misc")
 require("config.monitors")
 require("config.windowrules")
 require("config.workspaces")
 
--- Optional appearance profile, applied after the base settings.
-if ACTIVE_SHELL == "serpantinum" then require("config.desktop-profile") end
+require("config.desktop-profile")

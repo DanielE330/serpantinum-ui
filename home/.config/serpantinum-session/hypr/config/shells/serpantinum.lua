@@ -38,7 +38,7 @@ hl.bind("XF86MonBrightnessDown", sh(serp .. "brightness lower"),   { repeating =
 hl.bind("XF86MonBrightnessUp",   sh(serp .. "brightness raise"),   { repeating = true, locked = true })
 hl.bind("XF86AudioMute",         sh(serp .. "volume mute-toggle"), { locked = true })
 -- The installer saves the keycode only if it receives a key press.
-local fnConfig = io.open(os.getenv("HOME") .. "/.config/hypr/config/serpantinum-fn-key", "r")
+local fnConfig = io.open(os.getenv("HOME") .. "/.config/serpantinum-session/hypr/config/serpantinum-fn-key", "r")
 if fnConfig then
     local fnCode = (fnConfig:read("l") or ""):match("^(%d+)$")
     fnConfig:close()

@@ -1,0 +1,15 @@
+
+# --- App theming from wallpaper (GTK, Qt, kitty) ---
+# Appended to Serpantinum's matugen configs; a Serpantinum update overwrites them,
+# re-append this file to assets/matugen/config.toml and config-static.toml.
+[templates.app_gtk3]
+input_path = "~/.config/serpantinum-session/matugen/templates/gtk-3.0/gtk.css"
+output_path = "~/.config/serpantinum-session/gtk-3.0/gtk.css"
+
+[templates.app_gtk4]
+input_path = "~/.config/serpantinum-session/matugen/templates/gtk-4.0/gtk.css"
+output_path = "~/.config/serpantinum-session/gtk-4.0/gtk.css"
+
+[templates.app_qt6ct]
+input_path = "~/.config/serpantinum-session/matugen/templates/qt6ct/matugen.conf"
+output_path = "~/.config/serpantinum-session/qt6ct/colors/matugen.conf"

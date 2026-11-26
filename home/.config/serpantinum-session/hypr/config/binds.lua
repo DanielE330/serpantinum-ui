@@ -1,5 +1,4 @@
 -- Keybinds: the user's long-standing layout from the Serpantinum-era config
--- (~/Флешка/hypr/config/keybinds.lua), shared by every desktop shell.
 -- Shell-specific binds (launcher, widgets, lock, volume/brightness OSD, screenshots)
 -- use the same keys in each shell and live in config/shells/*.lua.
 -- Win+Space shares the same layout synchronization as Fn.
@@ -37,7 +36,6 @@ hl.bind("CONTROL + SHIFT + Escape", sh(launchPrefix .. TERMINAL .. " -e btop"))
 hl.bind("CONTROL + ALT + code:45", sh(launchPrefix .. "@SERPANTINUM_HOME@/kontur/kontur-desktop/kontur-desktop.sh")) -- Ctrl+Alt+K, any keyboard layout
 
 -- Desktop shell switcher (Noctalia / Serpantinum / illogical-impulse)
-hl.bind(mainMod .. " + F2", sh("$HOME/.config/hypr/scripts/hypr-shell menu"))
 
 --------------------------------------------------------------------------------
 -- Window management

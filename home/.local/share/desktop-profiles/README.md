@@ -57,21 +57,14 @@ CLI:
 Настройка:
 
     desktop-profile-discord --client-id APPLICATION_ID
-    systemctl --user daemon-reload
-    systemctl --user enable --now desktop-profile-discord.service
+Затем войдите в сеанс Hyprland (Serpantinum), чтобы запустить обновление активности.
 
 В Discord должно быть разрешено отображение активности (настройки
 конфиденциальности активности). Активность обновляется при переключении профиля
 в пределах 5 секунд. После закрытия и повторного запуска Discord соединение
 восстанавливается. Восстановление резервной копии также учитывается; если
 профиль не выбран, активность очищается. Никакие названия окон или документы
-в Discord не передаются. Проверить журнал:
-
-    journalctl --user -u desktop-profile-discord.service -n 20 --no-pager
-
-Отключить:
-
-    systemctl --user disable --now desktop-profile-discord.service
+в Discord не передаются. Проверить журнал сеанса можно через `journalctl --user -b`.
 
 До получения Application ID служба не активирована. Протокол, ответы, очистка
 и чтение профилей проверяются тестом `test_discord.py`; реальное отображение
@@ -88,7 +81,7 @@ Esc или клик по свободному фону закрывает обз
 
 ## Автопрофили по приложениям
 
-Служба `desktop-auto-profiles.service` включает «Игры», пока есть окно Steam,
+Процесс `desktop-auto-profiles` включает «Игры», пока есть окно Steam,
 Steam-игры, gamescope, Lutris или Heroic. Список регулярных выражений классов
 настраивается в ~/.config/desktop-auto-profiles.json. Пример дополнительных
 правил: {"profile":"work","classes":["code","jetbrains-.*"]}. Первое совпадение
@@ -101,23 +94,9 @@ Steam-игры, gamescope, Lutris или Heroic. Список регулярны
 приложений. Сбой связи с Hyprland не считается закрытием приложений. Опрос —
 раз в 3 секунды. Интеграция с Discord продолжает получать текущий профиль.
 
-Запуск после установки:
-
-    systemctl --user daemon-reload
-    systemctl --user start desktop-auto-profiles.service
-
-Автозапуск уже подключён. Диагностика:
-
-    journalctl --user -u desktop-auto-profiles.service -n 20 --no-pager
-
-Отключение (с возвратом прежнего профиля, если его ещё контролирует служба):
-
-    systemctl --user disable --now desktop-auto-profiles.service
-
-Проверки:
-
-    python3 ~/.local/share/desktop-profiles/test_applications_overview.py
-
+Автопрофили запускаются при входе в сеанс Hyprland (Serpantinum).
+Параметр установщика `--no-services` отключает автопрофили, игровой режим питания
+и интеграцию Discord в этом сеансе.
 
 ## Усиленный игровой режим
 
@@ -128,7 +107,7 @@ Cava и скрывается визуализатор; выгружаются в
 При выходе из профиля компоненты возвращаются; видеообои начинают воспроизведение
 заново. Флаг также возвращается при завершении автоматического игрового профиля.
 
-Служба desktop-game-runtime.service запрашивает Performance через временное
+Процесс `desktop-game-runtime` запрашивает Performance через временное
 удержание powerprofilesctl. При выходе из режима или остановке службы удержание
 снимается; другие запросы питания системы сохраняются. Если Performance не
 поддерживается, служба оставляет политику питания системы без изменений.
@@ -149,7 +128,7 @@ Cava и скрывается визуализатор; выгружаются в
 
 Диагностика:
 
-    journalctl --user -u desktop-game-runtime.service -n 15 --no-pager
+    journalctl --user -b
 
 Проверки:
 

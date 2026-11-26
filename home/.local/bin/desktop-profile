@@ -17,11 +17,10 @@ HOME = Path.home()
 STATE = HOME / '.local/state/desktop-profiles'
 BACKUPS = HOME / '.local/share/desktop-backups'
 SETTINGS = HOME / '.config/serpantinum/settings.json'
-MODULE = HOME / '.config/hypr/config/desktop-profile.lua'
+MODULE = HOME / '.config/serpantinum-session/hypr/config/desktop-profile.lua'
 CURRENT = STATE / 'current.json'
 ROOTS = (
-    '.config/hypr', '.config/serpantinum', '.config/kitty', '.config/matugen',
-    '.config/gtk-3.0', '.config/gtk-4.0', '.config/qt5ct', '.config/qt6ct', '.config/kdeglobals',
+    '.config/serpantinum-session', '.config/serpantinum',
     '.local/share/serpantinum/src/quickshell', '.local/share/sddm/themes/serpantinum',
     '.local/state/serpantinum/qs_colors.json', '.local/state/serpantinum/qs_matugen_colors.json',
     '.cache/serpantinum/wallpaper',
