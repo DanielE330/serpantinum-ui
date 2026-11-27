@@ -1384,6 +1384,7 @@
       "open_folder": "Открыть папку",
       "recording_saved_title": "Запись сохранена",
       "recording_saved_body": "Файл: {file}\nПапка: {folder}",
+      "qr_copied_title": "QR-код скопирован в буфер обмена",
       "recording_error_title": "Ошибка",
       "recording_error_body": "Не удалось сохранить видеофайл.",
       "recording_started_title": "Запись начата",

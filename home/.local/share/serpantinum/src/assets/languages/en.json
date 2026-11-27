@@ -1364,6 +1364,7 @@
       "open_folder": "Open folder",
       "recording_saved_title": "Recording saved",
       "recording_saved_body": "File: {file}\nFolder: {folder}",
+      "qr_copied_title": "QR code copied to clipboard",
       "recording_error_title": "Error",
       "recording_error_body": "Failed to save the video file.",
       "recording_started_title": "Recording started",

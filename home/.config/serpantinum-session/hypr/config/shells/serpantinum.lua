@@ -54,10 +54,10 @@ hl.bind("XF86AudioRaiseVolume",  sh(serp .. "volume raise"),       { repeating =
 -- Screenshots
 hl.bind("Print",                       sh(serp .. "screenshot"),                  { locked = true })  -- region select + editor UI
 hl.bind("SHIFT + Print",               sh(serp .. "screenshot --edit"),           { locked = true })  -- region + annotate
-hl.bind("CTRL + Print",                sh(serp .. "screenshot --record"),         { locked = true })  -- screen recording start/stop
+hl.bind("CTRL + Print",                sh(serp .. "screenshot --record --full --backend wf-recorder"),         { locked = true })  -- screen recording start/stop
 hl.bind(mainMod .. " + Print",         sh(serp .. "screenshot --full"),           { locked = true })
 hl.bind(mainMod .. " + SHIFT + Print", sh(serp .. "screenshot --full --edit"),    { locked = true })
-hl.bind(mainMod .. " + CTRL + Print",  sh(serp .. "screenshot --scan-qr"),        { locked = true })  -- scan a QR code on screen
+hl.bind(mainMod .. " + CTRL + Print",  sh(serp .. "screenshot --scan-qr --full"),        { locked = true })  -- scan a QR code on screen
 
 -- Appearance profiles and snapshots
 hl.bind(mainMod .. " + SHIFT + P", sh("$HOME/.local/bin/desktop-profile menu"))

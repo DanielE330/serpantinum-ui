@@ -98,21 +98,18 @@ hl.bind(mainMod .. " + F1",     sh("systemctl suspend"))
 hl.bind(mainMod .. " + SHIFT + V", sh("cliphist wipe && notify-send -t 2000 'Буфер обмена' 'История очищена'"))
 hl.bind(mainMod .. " + SHIFT + C", sh("hyprpicker -a"))
 
--- Zoom
-local function zoomfunction(value)
-    local zoomvalue = hl.get_config("cursor:zoom_factor")
-    if (zoomvalue + value) > 3.0 then
-        hl.config({ cursor = { zoom_factor = 3.0 } })
-    elseif (zoomvalue + value) < 1.0 then
-        hl.config({ cursor = { zoom_factor = 1.0 } })
-    else
-        hl.config({ cursor = { zoom_factor = zoomvalue + value } })
-    end
+-- Physical main-row and keypad keys work in both keyboard layouts.
+local function zoom(delta)
+    local current = tonumber((hl.get_config("cursor.zoom_factor"))) or 1.0
+    local factor = math.max(1.0, math.min(3.0, current + delta))
+    hl.config({ cursor = { zoom_factor = factor } })
 end
-hl.bind(mainMod .. " + Minus",   function() zoomfunction(-0.3) end, { repeating = true })
-hl.bind(mainMod .. " + Plus",    function() zoomfunction(0.3) end,  { repeating = true })
-hl.bind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
-hl.bind(mainMod .. " + code:86", function() zoomfunction(0.3) end,  { repeating = true })
+
+hl.bind(mainMod .. " + code:20", function() zoom(-0.3) end, { repeating = true })
+hl.bind(mainMod .. " + code:21", function() zoom(0.3) end, { repeating = true })
+hl.bind(mainMod .. " + SHIFT + code:21", function() zoom(0.3) end, { repeating = true })
+hl.bind(mainMod .. " + code:82", function() zoom(-0.3) end, { repeating = true })
+hl.bind(mainMod .. " + code:86", function() zoom(0.3) end, { repeating = true })
 
 --------------------------------------------------------------------------------
 -- Media (player)

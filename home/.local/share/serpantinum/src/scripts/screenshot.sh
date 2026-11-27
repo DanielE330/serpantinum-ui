@@ -59,7 +59,13 @@ SAVE_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 RECORD_DIR="${XDG_VIDEOS_DIR:-$HOME/Videos}/Recordings"
 mkdir -p "$SAVE_DIR" "$RECORD_DIR"
 
-REQUIRED_CMDS=("grim" "satty" "wl-copy" "pactl" "quickshell" "zbarimg" "python3")
+if [ "$RECORD_MODE" = true ]; then
+    REQUIRED_CMDS=("pactl" "$VIDEO_BACKEND")
+elif [ "$SCAN_QR_MODE" = true ]; then
+    REQUIRED_CMDS=("grim" "zbarimg" "wl-copy" "python3")
+else
+    REQUIRED_CMDS=("grim" "satty" "wl-copy" "pactl" "quickshell" "zbarimg" "python3")
+fi
 MISSING_CMDS=()
 for cmd in "${REQUIRED_CMDS[@]}"; do
     if ! command -v "$cmd" &> /dev/null; then
@@ -71,12 +77,6 @@ if [ "$OCR_MODE" = true ] && ! command -v tesseract &> /dev/null; then
     MISSING_CMDS+=("tesseract")
 fi
 
-if [ "$RECORD_MODE" = true ]; then
-    if ! command -v "$VIDEO_BACKEND" &> /dev/null; then
-        MISSING_CMDS+=("$VIDEO_BACKEND")
-    fi
-fi
-
 if [ ${#MISSING_CMDS[@]} -ne 0 ]; then
     notif_app="$(t "screenshot.notifications.system_app_name")"
     notif_title="$(t "screenshot.notifications.missing_deps_title")"
@@ -85,7 +85,7 @@ if [ ${#MISSING_CMDS[@]} -ne 0 ]; then
     exit 1
 fi
 
-if [ -f "$CACHE_DIR/rec_pid" ]; then
+if [ "$SCAN_QR_MODE" = false ] && [ -f "$CACHE_DIR/rec_pid" ]; then
     REC_PID=$(cat "$CACHE_DIR/rec_pid" 2>/dev/null)
     FINAL_FILE=$(cat "$CACHE_DIR/final_file" 2>/dev/null)
     
@@ -396,6 +396,25 @@ if [ "$SCAN_QR_MODE" = false ] && [ "$OCR_MODE" = false ] && [ "$RECORD_MODE" = 
     QS_AUDIO_PREFS="${QS_DESK_VOL},${QS_DESK_MUTE},${QS_MIC_VOL},${QS_MIC_MUTE},${QS_MIC_DEV}"
 
     exec quickshell ${MAIN_QML:+-p "$MAIN_QML"} ipc call screenshotOverlay toggle "$FREEZE_IMG" "$EDIT_MODE" "$QS_AUDIO_PREFS" "$QS_CACHED_GEOM" "$QS_CACHED_VIDEO_GEOM" "$QS_CACHED_MODE" "$QS_CACHED_BACKEND" "$TARGET_MON"
+fi
+
+if [ "$SCAN_QR_MODE" = true ] && [ "$FULL_MODE" = true ]; then
+    TMP_IMG=$(mktemp "$QS_RUN_SCREENSHOT/qr-full-XXXXXXXX.png") || exit 1
+    trap 'rm -f -- "$TMP_IMG"' EXIT
+    notif_app="$(t "screenshot.notifications.screenshot_app_name")"
+    capture_args=(-l 0)
+    [ -n "$TARGET_MON" ] && capture_args+=(-o "$TARGET_MON")
+    if ! grim "${capture_args[@]}" "$TMP_IMG"; then
+        notify-send -u critical -a "$notif_app" "$(t "screenshot.qr_timeout")"
+        exit 1
+    fi
+    if qr_text=$(zbarimg --quiet --raw -Sdisable -Sqrcode.enable "$TMP_IMG" 2>/dev/null) && [ -n "$qr_text" ]; then
+        printf '%s' "$qr_text" | wl-copy
+        notify-send -a "$notif_app" "$(t "screenshot.notifications.qr_copied_title")"
+    else
+        notify-send -a "$notif_app" "$(t "screenshot.qr_not_found")"
+    fi
+    exit 0
 fi
 
 if [ "$SCAN_QR_MODE" = true ]; then
