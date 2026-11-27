@@ -56,10 +56,6 @@ hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
 
-hl.bind(mainMod .. " + SHIFT + H",         hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + J",         hl.dsp.window.move({ direction = "d" }))
-hl.bind(mainMod .. " + SHIFT + K",         hl.dsp.window.move({ direction = "u" }))
-hl.bind(mainMod .. " + SHIFT + semicolon", hl.dsp.window.move({ direction = "r" }))
 
 hl.bind(mainMod .. " + CTRL + SHIFT + Left",  hl.dsp.window.move({ direction = "l" }))
 hl.bind(mainMod .. " + CTRL + SHIFT + Right", hl.dsp.window.move({ direction = "r" }))
@@ -76,7 +72,6 @@ hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 50,  y = 0, re
 hl.bind(mainMod .. " + SHIFT + Up",    hl.dsp.window.resize({ x = 0, y = -50, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Down",  hl.dsp.window.resize({ x = 0, y = 50,  relative = true }), { repeating = true })
 
-hl.bind(mainMod .. " + TAB", sh("hyprctl dispatch focusmonitor +1"))
 
 --------------------------------------------------------------------------------
 -- Workspaces
